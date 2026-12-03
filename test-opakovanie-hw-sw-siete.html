@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Test · Opakovanie – hardvér, softvér a siete</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6FB; --surface:#FFFFFF; --ink:#0F1A2B; --ink-2:#33415C; --muted:#5A6981;
+  --line:#DEE4EF; --line-soft:#EBEFF7;
+  --primary:#2743E0; --primary-soft:#E9ECFF; --primary-deep:#1C33B8; --on-primary:#FFFFFF;
+  --amber:#D98200; --amber-soft:#FFF0D6;
+  --ok:#0E9E8F; --ok-soft:#DCF3F0;
+  --no:#D5323E; --no-soft:#FCE6E8;
+  --sans:'Inter',system-ui,sans-serif;
+  --head:'Space Grotesk','Inter',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0C1220; --surface:#141C2E; --ink:#E8ECF6; --ink-2:#BAC4DA; --muted:#8894AE;
+    --line:#26314A; --line-soft:#1D2639;
+    --primary:#8098FF; --primary-soft:#1B2450; --primary-deep:#A6B6FF; --on-primary:#0C1220;
+    --amber:#E8A33D; --amber-soft:#3A2A10;
+    --ok:#43C4B4; --ok-soft:#0F3A36;
+    --no:#F0757F; --no-soft:#3B1720;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1220; --surface:#141C2E; --ink:#E8ECF6; --ink-2:#BAC4DA; --muted:#8894AE;
+  --line:#26314A; --line-soft:#1D2639; --primary:#8098FF; --primary-soft:#1B2450;
+  --primary-deep:#A6B6FF; --on-primary:#0C1220; --amber:#E8A33D; --amber-soft:#3A2A10;
+  --ok:#43C4B4; --ok-soft:#0F3A36; --no:#F0757F; --no-soft:#3B1720;
+}
+:root[data-theme="light"]{
+  --bg:#F4F6FB; --surface:#FFFFFF; --ink:#0F1A2B; --ink-2:#33415C; --muted:#5A6981;
+  --line:#DEE4EF; --line-soft:#EBEFF7; --primary:#2743E0; --primary-soft:#E9ECFF;
+  --primary-deep:#1C33B8; --on-primary:#FFFFFF; --amber:#D98200; --amber-soft:#FFF0D6;
+  --ok:#0E9E8F; --ok-soft:#DCF3F0; --no:#D5323E; --no-soft:#FCE6E8;
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;
+  line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+
+/* ---------- hlavička ---------- */
+header.top{background:linear-gradient(135deg,#0F1A2B,#1B2A6B 65%,#2743E0);color:#fff;
+  padding:40px 0 30px}
+.eyebrow{font-family:var(--head);font-size:.75rem;font-weight:600;letter-spacing:.13em;
+  text-transform:uppercase;color:#9FB0EE}
+.eyebrow b{color:#fff;font-weight:600}
+h1{font-family:var(--head);font-weight:700;font-size:clamp(1.75rem,4.6vw,2.5rem);line-height:1.1;
+  letter-spacing:-.02em;margin:.35em 0 0;text-wrap:balance}
+.lede{color:#C3CDEA;margin:.7em 0 0;max-width:62ch;font-size:.98rem}
+.pts{display:flex;gap:24px;flex-wrap:wrap;margin-top:20px;padding-top:16px;
+  border-top:1px solid rgba(255,255,255,.16);font-family:var(--mono);font-size:.78rem;color:#9FB0EE}
+.pts b{font-family:var(--head);color:#fff;font-size:1.2rem;display:block;line-height:1.2}
+
+.ident{display:grid;grid-template-columns:1.6fr 1fr .9fr;gap:16px;margin-top:22px;
+  padding-top:20px;border-top:1px solid rgba(255,255,255,.16)}
+@media(max-width:640px){.ident{grid-template-columns:1fr}}
+.field label{display:block;font-family:var(--mono);font-size:.67rem;letter-spacing:.12em;
+  text-transform:uppercase;color:#9FB0EE;margin-bottom:6px}
+.field input{width:100%;font-family:var(--sans);font-size:1.02rem;color:#fff;
+  background:transparent;border:0;border-bottom:2px solid rgba(255,255,255,.3);padding:5px 2px;
+  border-radius:0;transition:border-color .15s}
+.field input:focus{outline:none;border-bottom-color:#fff}
+.field input:not(:placeholder-shown){border-bottom-color:rgba(255,255,255,.7)}
+.field input::-webkit-calendar-picker-indicator{filter:invert(1)}
+.field.missing input{border-bottom-color:#FF9AA3}
+.note-missing{display:none;color:#FF9AA3;font-size:.85rem;margin-top:6px}
+.field.missing .note-missing{display:block}
+
+/* ---------- lišta ---------- */
+.bar{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line);
+  box-shadow:0 1px 3px rgba(15,26,43,.08)}
+.bar-in{display:flex;align-items:center;gap:14px;padding:11px 0;flex-wrap:wrap}
+.count{font-family:var(--mono);font-size:.82rem;color:var(--muted);white-space:nowrap}
+.count b{color:var(--ink)}
+.track{flex:1;min-width:100px;height:6px;background:var(--line-soft);border-radius:100px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--primary);transition:width .3s}
+.fill.done{background:var(--ok)}
+.btn{font-family:var(--head);font-size:.9rem;font-weight:600;border:1px solid var(--primary);
+  background:var(--primary);color:var(--on-primary);padding:9px 18px;border-radius:9px;
+  cursor:pointer;transition:.15s}
+.btn:hover{background:var(--primary-deep);border-color:var(--primary-deep)}
+.btn:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--muted);border-color:var(--line)}
+.btn.ghost:hover{background:transparent;color:var(--ink);border-color:var(--ink-2)}
+.btn:disabled{opacity:.5;cursor:default}
+.lockmsg{display:none;font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--no);background:var(--no-soft);padding:5px 11px;
+  border-radius:100px;white-space:nowrap}
+.lockmsg.on{display:inline-block}
+
+/* ---------- časomiera ---------- */
+.clock{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:.95rem;
+  font-weight:600;color:var(--ink);background:var(--line-soft);border:1px solid var(--line);
+  padding:5px 13px;border-radius:100px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.clock .ic{font-size:.9em;line-height:1}
+.clock.warn{color:var(--amber);background:var(--amber-soft);border-color:var(--amber)}
+.clock.crit{color:var(--no);background:var(--no-soft);border-color:var(--no);animation:tick 1s steps(2) infinite}
+.clock.off{color:var(--muted);background:transparent;animation:none}
+@keyframes tick{50%{opacity:.55}}
+
+/* ---------- obsah ---------- */
+main{padding:30px 0 0}
+section{margin-bottom:42px}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+  border-bottom:2px solid var(--ink);padding-bottom:9px;margin-bottom:8px}
+.sec-mark{font-family:var(--mono);font-weight:600;font-size:1.3rem;color:var(--primary);line-height:1}
+.sec-head h2{font-family:var(--head);font-weight:600;font-size:1.28rem;letter-spacing:-.01em;
+  margin:0;flex:1;text-wrap:balance}
+.score{font-family:var(--mono);font-size:.76rem;letter-spacing:.05em;color:var(--muted);
+  white-space:nowrap;padding:2px 9px;border:1px solid var(--line);border-radius:100px}
+.score.on{color:var(--ink);border-color:var(--ink-2)}
+.howto{color:var(--muted);font-size:.92rem;margin:0 0 18px;max-width:68ch}
+
+.warn{font-size:.9rem;color:var(--ink-2);background:var(--amber-soft);border:1px solid var(--amber);
+  border-left-width:4px;border-radius:var(--r);padding:12px 16px;margin:0 0 26px}
+.warn b{color:var(--amber)}
+
+.q{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:15px 18px;margin-bottom:11px}
+.q.ok{border-left:4px solid var(--ok)}
+.q.bad{border-left:4px solid var(--no)}
+.q .qh{display:flex;gap:10px;align-items:baseline;margin-bottom:10px}
+.q .qn{font-family:var(--mono);font-size:.74rem;font-weight:600;background:var(--primary-soft);
+  color:var(--primary);padding:3px 9px;border-radius:100px;flex-shrink:0}
+.q .qt{font-weight:500;flex:1}
+.opts{display:grid;gap:7px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border:1px solid var(--line);
+  border-radius:9px;cursor:pointer;font-size:.94rem;transition:.12s}
+.opt:hover{border-color:var(--ink-2)}
+.opt input{margin-top:5px;accent-color:var(--primary);flex-shrink:0}
+.opt.picked{border-color:var(--primary);background:var(--primary-soft)}
+.opt.lock{cursor:default}
+.opt.lock:hover{border-color:var(--line)}
+.opt.lock.picked:hover{border-color:var(--primary)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+
+.textrow{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.textrow input{font-family:var(--sans);font-size:1rem;width:260px;max-width:100%;padding:9px 12px;
+  border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+.textrow input:focus{outline:2px solid var(--primary);outline-offset:1px}
+.gap{font-family:var(--mono);font-weight:600;color:var(--primary);letter-spacing:.06em}
+
+/* ---------- opakovanie: správna odpoveď ---------- */
+.corr{display:none;margin-top:10px;padding:9px 12px;border-radius:9px;background:var(--ok-soft);
+  border:1px solid var(--ok);font-size:.9rem}
+.corr.on{display:block}
+.corr b{font-weight:600}
+.corr .why{display:block;color:var(--ink-2);font-size:.86rem;margin-top:3px}
+
+/* ---------- výsledok ---------- */
+.result{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:24px;margin-bottom:28px;display:none}
+.result.on{display:block}
+.result h3{font-family:var(--head);font-size:1.2rem;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:13px;margin-bottom:16px}
+.tile{border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+.tile span{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);display:block;margin-bottom:2px}
+.tile b{font-family:var(--head);font-size:1.75rem;font-weight:700;line-height:1.2;display:block}
+.tile.g b{color:var(--ok)}
+.tile.p b{color:var(--primary)}
+.brk{font-family:var(--mono);font-size:.85rem;color:var(--ink-2);display:grid;gap:4px}
+.brk div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--line);
+  padding-bottom:3px}
+.result p.hint{color:var(--muted);font-size:.9rem;margin:16px 0 0}
+.repeat{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.repeat h4{font-family:var(--head);font-size:1rem;margin:0 0 .5em}
+.repeat ul{margin:0;padding-left:1.2em;font-size:.92rem;color:var(--ink-2)}
+.repeat li{margin-bottom:.25em}
+.repeat .allok{font-size:.92rem;color:var(--ok)}
+
+footer.end{background:var(--surface);border-top:1px solid var(--line);padding:28px 0 40px;margin-top:14px}
+footer.end h3{font-family:var(--head);font-size:1.12rem;margin:0 0 .35em}
+footer.end p{color:var(--ink-2);margin:0;max-width:64ch;font-size:.95rem}
+footer.end a{color:var(--primary)}
+.actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.hint-link{background:none;border:0;color:var(--muted);font:inherit;font-size:.87rem;cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px;padding:4px}
+.hint-link:hover{color:var(--ink)}
+.fallback{display:none;margin-top:16px}
+.fallback.on{display:block}
+.fallback textarea{width:100%;height:210px;font-family:var(--mono);font-size:.8rem;padding:11px;
+  border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+.credit{font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);margin-top:22px}
+.credit a{color:var(--primary)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);z-index:60;
+  background:var(--ink);color:var(--bg);font-size:.9rem;padding:11px 18px;border-radius:8px;
+  box-shadow:0 8px 26px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:.25s;max-width:88vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{
+  .bar,.actions,.fallback,.toast,.warn{display:none!important}
+  body{background:#fff;font-size:11pt}
+  .q,.result{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Informatika · 1. ročník · <b>Opakovací test</b></p>
+    <h1>Opakovanie – hardvér, softvér a počítačové siete</h1>
+    <p class="lede">Súhrnné opakovanie troch celkov: časti počítača a ich úlohy, delenie softvéru, operačný systém a licencie, rozsah sietí, topológie a sieťové zariadenia. Adresy IP a MAC, protokoly ani zabezpečenie Wi-Fi v teste nie sú. Väčšina úloh je dopisovanie jedného slova alebo skratky. Všetko sa vyhodnotí naraz až po ukončení testu – alebo po vypršaní času.</p>
+    <div class="pts">
+      <div><b>5</b> častí A – E</div>
+      <div><b>45</b> otázok</div>
+      <div><b>45</b> bodov spolu</div>
+      <div><b>40</b> minút na vyriešenie</div>
+    </div>
+    <div class="ident">
+      <div class="field" id="f-meno">
+        <label for="meno">Meno a priezvisko</label>
+        <input id="meno" type="text" placeholder=" " autocomplete="name" spellcheck="false">
+        <p class="note-missing">Meno chýba – bez neho sa dokument neoznačí.</p>
+      </div>
+      <div class="field">
+        <label for="trieda">Trieda</label>
+        <input id="trieda" type="text" placeholder=" " spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="datum">Dátum</label>
+        <input id="datum" type="date">
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="wrap bar-in">
+    <span class="clock" id="clock" title="Čas do automatického uzamknutia testu"><span class="ic">⏱</span><span id="clockv">40:00</span></span>
+    <span class="count"><b id="done">0</b> / <span id="total">45</span> zodpovedaných</span>
+    <span class="track"><span class="fill" id="fill"></span></span>
+    <span class="lockmsg" id="lockmsg">Test je uzamknutý</span>
+    <button class="btn ghost" id="reset" type="button">Vymazať</button>
+    <button class="btn" id="check" type="button">Ukončiť a vyhodnotiť</button>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <div class="result" id="result">
+    <h3>Vyhodnotenie</h3>
+    <div class="grid">
+      <div class="tile g"><span>Body A–E</span><b id="r-body">0 / 45</b></div>
+      <div class="tile"><span>Úspešnosť</span><b id="r-pct">0 %</b></div>
+      <div class="tile p"><span>Známka</span><b id="r-znamka">–</b></div>
+      <div class="tile"><span>Čas</span><b id="r-cas">–</b></div>
+    </div>
+    <div class="brk" id="r-brk"></div>
+    <div class="repeat" id="r-rep"></div>
+    <p class="hint">Test je uzamknutý, odpovede sa už nedajú meniť. Pri nesprávnych odpovediach je priamo v otázke doplnená správna odpoveď aj krátke vysvetlenie. Zostáva stiahnuť test ako dokument Wordu a odovzdať podľa pokynov vyučujúcej.</p>
+  </div>
+
+  <p class="warn" id="warn"><b>Na test je 40 minút a vyhodnotiť sa dá až na konci.</b> Priebežná kontrola odpovedí nie je možná. Po vypršaní času sa test uzamkne a vyhodnotí sám, aj keď nie je dokončený – čas v lište vľavo beží od prvého otvorenia. Tlačidlo <b>Ukončiť a vyhodnotiť</b> sa stláča až vtedy, keď je test hotový. Rozpracované odpovede sa v prehliadači priebežne ukladajú, takže sa nestratia ani pri zatvorení okna.</p>
+
+  <section id="sec-a">
+    <div class="sec-head"><span class="sec-mark">A</span>
+      <h2>Hardvér – dopisovanie slov</h2><span class="score" id="s-a">12 bodov</span></div>
+    <p class="howto">Do políčka sa dopíše jedno chýbajúce slovo alebo skratka. Veľké a malé písmená ani diakritika nerozhodujú a drobná pravopisná chyba sa uznáva – rozhoduje len to, či je slovo správne.</p>
+    <div id="lista"></div>
+  </section>
+
+  <section id="sec-b">
+    <div class="sec-head"><span class="sec-mark">B</span>
+      <h2>Softvér – dopisovanie slov</h2><span class="score" id="s-b">9 bodov</span></div>
+    <p class="howto">Rovnaký postup: jedno slovo alebo skratka do políčka.</p>
+    <div id="listb"></div>
+  </section>
+
+  <section id="sec-c">
+    <div class="sec-head"><span class="sec-mark">C</span>
+      <h2>Siete a sieťové zariadenia – dopisovanie slov</h2><span class="score" id="s-c">10 bodov</span></div>
+    <p class="howto">Rovnaký postup: jedno slovo, skratka alebo číslo do políčka.</p>
+    <div id="listc"></div>
+  </section>
+
+  <section id="sec-d">
+    <div class="sec-head"><span class="sec-mark">D</span>
+      <h2>Topológie sietí – dopisovanie slov</h2><span class="score" id="s-d">6 bodov</span></div>
+    <p class="howto">Rovnaký postup: jedno slovo do políčka. Uznáva sa slovenský aj anglický názov topológie.</p>
+    <div id="listd"></div>
+  </section>
+
+  <section id="sec-e">
+    <div class="sec-head"><span class="sec-mark">E</span>
+      <h2>Situácie – výber jednej možnosti</h2><span class="score" id="s-e">8 bodov</span></div>
+    <p class="howto">Pri každej otázke je správna jedna možnosť.</p>
+    <div id="liste"></div>
+  </section>
+
+</main>
+
+<footer class="end">
+  <div class="wrap">
+    <h3>Odovzdanie</h3>
+    <p>Po ukončení testu sa výsledok stiahne ako súbor <code>.doc</code>, otvorí sa vo Worde a odovzdá podľa pokynov vyučujúcej. V dokumente je meno, trieda, dátum, bodové vyhodnotenie, celé znenie odpovedí aj správne odpovede k tým, ktoré boli nesprávne. Sťahovanie je prístupné až po ukončení testu.</p>
+    <div class="actions">
+      <button class="btn" id="export2" type="button">Ukončiť a stiahnuť ako Word</button>
+      <button class="hint-link" id="showfb" type="button">Nestiahlo sa? Zobraziť text na skopírovanie</button>
+    </div>
+    <div class="fallback" id="fb">
+      <textarea id="fbtext" readonly aria-label="Text testu na skopírovanie"></textarea>
+    </div>
+    <p class="credit"><a href="../../index.html">← Informatika</a> · Spojená škola Nižná</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ================= pomôcky ================= */
+function fnv(s){
+  let x = 0x811c9dc5;
+  s = String(s).toLowerCase().trim();
+  for(let i=0;i<s.length;i++){ x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; }
+  return x.toString(16).padStart(8,"0");
+}
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const el = id => document.getElementById(id);
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; }
+  return a;
+}
+const RE_DIAK = /[̀-ͯ]/g;
+
+/* ---- porovnávanie vpísaných slov ----------------------------------------
+   Odpoveď sa uzná bez ohľadu na veľkosť písmen, diakritiku, medzery
+   a pomlčky; navyše sa odpustí jedna až dve pravopisné chyby podľa dĺžky
+   slova. Nestačí to však na zámenu dvoch rôznych pojmov – strážny krok
+   nižšie takú odpoveď zamietne.
+   ---------------------------------------------------------------------- */
+const SKEY = 0x2B;
+const dek = a => a.map((n,i) => String.fromCharCode(n ^ (SKEY + i))).join("");
+const norm = s => String(s).normalize("NFD").replace(RE_DIAK,"")
+  .toLowerCase().replace(/[^a-z0-9]+/g,"");
+function lev(a, b){
+  const m = a.length, n = b.length;
+  if(!m) return n;
+  if(!n) return m;
+  let prev = Array.from({length:n+1}, (_,j) => j), cur = new Array(n+1);
+  for(let i=1;i<=m;i++){
+    cur[0] = i;
+    for(let j=1;j<=n;j++)
+      cur[j] = Math.min(prev[j]+1, cur[j-1]+1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    const t = prev; prev = cur; cur = t;
+  }
+  return prev[n];
+}
+const tolerancia = w => w.length <= 4 ? 0 : w.length <= 7 ? 1 : 2;
+
+/* ================= A – hardvér ================= */
+/* [id, veta s vynechaným slovom, vysvetlenie, zakódované uznávané tvary] */
+const A_ITEMS = [
+  ["a1","Procesor opakuje stále ten istý trojkrokový cyklus: načítaj inštrukciu, " +
+    '<span class="gap">______</span> ju a vykonaj.',
+    "Dekóduj. Procesor najprv inštrukciu načíta, potom rozpozná, čo má urobiť, a až potom ju vykoná – a toto opakuje miliardy ráz za sekundu.",
+    [[79,73,70,221,75,69,91],
+     [79,73,70,221,75,69,91,87],
+     [79,73,70,221,75,95,71,83,93,93,80],
+     [79,73,70,221,75,95,71,83,342]]],
+  ["a2","Údaj v gigahertzoch, ktorý hovorí, koľko cyklov vykoná procesor za sekundu, sa nazýva " +
+    '<span class="gap">______</span>.',
+    "Frekvencia. 3,6 GHz znamená 3,6 miliardy cyklov za sekundu. Koľko úloh zvládne procesor naozaj naraz, hovorí naopak počet jadier.",
+    [[77,94,72,69,89,85,95,81,90,85],
+     [95,77,70,90,64,70,80,81,90,85,21,80,69,93,82,76,94,82,94,87,94],
+     [95,77,70,90]]],
+  ["a3","Malá a veľmi rýchla pamäť priamo v procesore, v ktorej sú najčastejšie používané údaje, " +
+    'sa nazýva <span class="gap">______</span>.',
+    "Cache. Je rýchlejšia než operačná pamäť, ale pojme len málo údajov – preto v nej procesor drží to, čo potrebuje opakovane.",
+    [[72,77,78,70,74],
+     [64,73,332],
+     [93,85,95,65,89,94,208,68,82,87,92,87,23,72,88,87,223,345]]],
+  ["a4","Keď operačná pamäť nestačí, systém odkladá údaje na disk; tento odkladací priestor sa " +
+    'označuje slovom <span class="gap">______</span>.',
+    "Swap. Disk je oproti operačnej pamäti mnohonásobne pomalší, preto sa pri málo pamäti spomalí celý počítač.",
+    [[88,91,76,94]]],
+  ["a5","Pätica na základnej doske, ktorá rozhoduje o tom, ktorý procesor sa do dosky dá osadiť, " +
+    'sa nazýva <span class="gap">______</span>.',
+    "Socket. Označuje sa napríklad LGA1700 alebo AM5 – procesor s iným socketom do dosky fyzicky nepasuje.",
+    [[88,67,78,69,74,68],
+     [91,200,89,71,76,81]]],
+  ["a6","Grafická karta sa na základnej doske zasúva do slotu " +
+    '<span class="gap">______</span>.',
+    "PCIe. Do slotov DIMM sa osádza operačná pamäť, do slotu M.2 disk SSD.",
+    [[123,111,100,75],
+     [123,111,100,14,106,72,65,64,86,71,70],
+     [123,111,100,3,106]]],
+  ["a7","Disk SSD v podobe krátkej tenkej karty sa zasúva do slotu označeného " +
+    '<span class="gap">______</span>.',
+    "M.2. Takýto disk v prevedení NVMe dosahuje až 7000 MB/s, zatiaľ čo SSD pripojené cez SATA približne 550 MB/s.",
+    [[102,2,31],
+     [102,30]]],
+  ["a8","Vlastná pamäť grafickej karty sa označuje skratkou " +
+    '<span class="gap">______</span>.',
+    "VRAM. Grafická karta má okrem vlastnej pamäte aj vlastný procesor, preto nezaťažuje hlavný procesor ani operačnú pamäť.",
+    [[125,126,108,99]]],
+  ["a9","Test hardvéru, ktorý program v čipe základnej dosky vykoná hneď po zapnutí počítača, " +
+    'sa označuje skratkou <span class="gap">______</span>.',
+    "POST. Vykonáva ho BIOS alebo UEFI – až keď test prejde, začne sa zavádzať operačný systém.",
+    [[123,99,126,122]]],
+  ["a10","Keď počítač po odpojení od prúdu zabudne nastavenia aj správny dátum, je vybitá batéria " +
+    '<span class="gap">______</span>.',
+    "CMOS. Je to malá gombíková batéria na základnej doske, ktorá drží nastavenia a čas aj vtedy, keď je počítač bez prúdu.",
+    [[104,97,98,125]]],
+  ["a11","Zdroj mení striedavé napätie 230 V zo zásuvky na napätie " +
+    '<span class="gap">______</span>.',
+    "Jednosmerné. Komponenty potrebujú jednosmerných 12 V, 5 V a 3,3 V – poddimenzovaný zdroj spôsobuje náhodné reštarty pri záťaži.",
+    [[65,73,73,64,64,67,92,87,65,90,220],
+     [65,73,73,64,64,67,92,87,65,90,220,22,89,89,73,222,79,85,88],
+     [65,73,73,64,64,67,92,87,65,90,200]]],
+  ["a12","Keď sa procesor prehreje, sám si zníži výkon; tento jav sa nazýva " +
+    '<span class="gap">______</span>.',
+    "Throttling. Preto sa zaprášený notebook pri hrách „seká“ – chladič neodvádza teplo a procesor sa musí spomaliť, aby sa nepoškodil.",
+    [[95,68,95,65,91,68,93,91,93,83],
+     [95,68,95,65,91,68,93,87]]]
+];
+
+/* ================= B – softvér ================= */
+const B_ITEMS = [
+  ["b1","Program uložený priamo v čipe zariadenia – v routri, v práčke aj v riadiacej jednotke auta – " +
+    'sa nazýva <span class="gap">______</span>.',
+    "Firmvér. Stojí na pomedzí hardvéru a softvéru: je napevno v zariadení, ale dá sa aktualizovať.",
+    [[77,69,95,67,89,217,67],
+     [77,69,95,67,88,81,67,87]]],
+  ["b2","Program, ktorý prekladá pokyn operačného systému do reči konkrétneho zariadenia, sa nazýva " +
+    '<span class="gap">______</span>.',
+    "Ovládač (driver). Keď po preinštalovaní systému nefunguje zvuk ani Wi-Fi, hardvér je v poriadku – chýbajú práve ovládače.",
+    [[68,90,65,207,75,81,316],
+     [79,94,68,88,74,66]]],
+  ["b3","Rozhranie operačného systému, v ktorom sa príkazy zapisujú ako text, sa označuje skratkou " +
+    '<span class="gap">______</span>.',
+    "CLI – príkazový riadok. Grafické rozhranie s oknami a ikonami sa oproti tomu označuje skratkou GUI.",
+    [[104,96,100],
+     [91,94,192,69,78,74,94,68,206,20,71,95,86,92,86,81]]],
+  ["b4","Spôsob, akým operačný systém usporiadava údaje na disku – napríklad NTFS, exFAT alebo ext4 – " +
+    'sa nazýva <span class="gap">______</span> systém.',
+    "Súborový systém. Určuje, ako sú na disku zapísané priečinky, názvy súborov aj prístupové práva.",
+    [[88,214,79,65,93,95,71,207],
+     [88,214,79,65,93,95,71,207,19,71,76,69,67,209,84]]],
+  ["b5","Program, ktorý sa smie používať zadarmo, no jeho zdrojový kód k dispozícii nie je, sa nazýva " +
+    '<span class="gap">______</span>.',
+    "Freeware. Patrí sem napríklad Adobe Reader alebo VLC – program je bezplatný, meniť ho však nemožno.",
+    [[77,94,72,75,88,81,67,87]]],
+  ["b6","Softvér, ktorého zdrojový kód je verejný a smie sa študovať, upravovať aj šíriť, sa označuje " +
+    'ako <span class="gap">______</span> source.',
+    "Open source. Licencie GPL alebo MIT to dovoľujú – tak vznikli Linux, GIMP, Blender aj LibreOffice.",
+    [[68,92,72,64],
+     [68,92,72,64,15,67,94,71,65,87,80]]],
+  ["b7","Program, ktorý funguje zadarmo len obmedzený čas a potom sa za jeho používanie platí, sa nazýva " +
+    '<span class="gap">______</span>.',
+    "Shareware, hovorovo aj trial. Typickým príkladom sú tridsaťdňové skúšobné verzie programov.",
+    [[88,68,76,92,74,71,80,64,86],
+     [95,94,68,79,67]]],
+  ["b8","Model, pri ktorom je základná verzia zadarmo a plná verzia za mesačný poplatok, sa nazýva " +
+    '<span class="gap">______</span>.',
+    "Freemium. Funguje tak Spotify, Canva aj Microsoft 365 – bezplatný základ a predplatená plná verzia.",
+    [[77,94,72,75,66,89,68,95]]],
+  ["b9","Word, internetový prehliadač aj Photoshop patria medzi " +
+    '<span class="gap">______</span> softvér.',
+    "Aplikačný softvér – slúži na konkrétnu prácu používateľa. Operačný systém, ovládače a antivírus sú naopak softvér systémový.",
+    [[74,92,65,71,68,81,316,92,206],
+     [74,92,65,71,68,81,316,92,206,20,70,89,81,76,79,211,73]]]
+];
+
+/* ================= C – siete ================= */
+const C_ITEMS = [
+  ["c1","Sieť, ktorá prepája počítače v jednej budove – napríklad v škole – sa označuje skratkou " +
+    '<span class="gap">______</span>.',
+    "LAN – lokálna sieť. Patria do nej počítače v učebni spolu so sieťovou tlačiarňou a školským serverom.",
+    [[103,109,99]]],
+  ["c2","Sieť do vzdialenosti niekoľkých metrov, napríklad slúchadlá a hodinky spárované s mobilom, " +
+    'sa označuje skratkou <span class="gap">______</span>.',
+    "PAN – osobná sieť. Typicky ju tvorí spojenie cez Bluetooth.",
+    [[123,109,99]]],
+  ["c3","Sieť, ktorá prepája viac lokálnych sietí v rámci jedného mesta, sa označuje skratkou " +
+    '<span class="gap">______</span>.',
+    "MAN – mestská sieť. Takto bývajú optikou prepojené napríklad pobočky mestského úradu.",
+    [[102,109,99]]],
+  ["c4","Internet je najväčšia sieť typu " +
+    '<span class="gap">______</span>.',
+    "WAN – rozľahlá sieť, ktorá presahuje mestá, krajiny aj kontinenty.",
+    [[124,109,99]]],
+  ["c5","Zariadenie, ktoré spája zariadenia v jednej lokálnej sieti a údaje pošle len tomu počítaču, " +
+    'ktorému patria, sa nazýva <span class="gap">______</span>.',
+    "Switch – prepínač. Pozná adresy zariadení, ktoré sú k nemu pripojené, a preto neposiela údaje všetkým naraz.",
+    [[88,91,68,90,76,88],
+     [91,94,72,94,194,94,80,319]]],
+  ["c6","Zariadenie, ktoré spája dve rôzne siete, vyberá cestu paketu a robí preklad adries, sa nazýva " +
+    '<span class="gap">______</span>.',
+    "Router – smerovač. Spája domácu alebo školskú sieť s internetom. V domácnostiach je spravidla spojený do jednej krabičky s prepínačom a Wi-Fi.",
+    [[89,67,88,90,74,66],
+     [88,65,72,92,64,70,80,319]]],
+  ["c7","Zariadenie, ktoré prevádza digitálny signál na signál linky poskytovateľa a späť, sa nazýva " +
+    '<span class="gap">______</span>.',
+    "Modem. Podľa typu prípojky pracuje s linkou DSL, káblovou prípojkou alebo optikou.",
+    [[70,67,73,75,66]]],
+  ["c8","Zariadenie, ktoré rozširuje sieť o bezdrôtové pripojenie Wi-Fi, sa nazýva access " +
+    '<span class="gap">______</span>.',
+    "Access point. Samotnú sieť nevytvára – iba k nej pripája zariadenia bezdrôtovo.",
+    [[91,67,68,64,91],
+     [74,79,78,75,92,67,17,66,92,93,91,66],
+     [106,124]]],
+  ["c9","Metalický sieťový kábel s konektorom RJ-45 sa označuje skratkou " +
+    '<span class="gap">______</span>.',
+    "UTP. Je to najčastejšie používané sieťové médium v budovách; na väčšie vzdialenosti sa používa optika.",
+    [[126,120,125],
+     [126,120,125,14,68,209,83,87,95]]],
+  ["c10","Jeden úsek metalického sieťového kábla môže mať najviac " +
+    '<span class="gap">______</span> metrov.',
+    "100 metrov. Na dlhšie úseky už kábel nepostačuje a použije sa optika alebo sa trasa rozdelí ďalším prepínačom.",
+    [[26,28,29],
+     [26,28,29,14,66],
+     [26,28,29,14,66,85,69,64,92,66]]]
+];
+
+/* ================= D – topológie sietí ================= */
+const D_ITEMS = [
+  ["d1","Spôsob, akým sú zariadenia v sieti navzájom pospájané, sa nazýva " +
+    '<span class="gap">______</span>.',
+    "Topológia. Rozhoduje o množstve kabeláže aj o tom, čo sa v sieti stane pri poruche.",
+    [[95,67,93,65,67,195,86,91,82],
+     [95,67,93,65,67,195,86,91,82,20,70,95,82,76,92]]],
+  ["d2","Topológia, pri ktorej sú všetky zariadenia pripojené na jeden spoločný kábel, sa nazýva " +
+    '<span class="gap">______</span>.',
+    "Zbernica (bus). Potrebuje najmenej kabeláže, ale prerušenie spoločného kábla vyradí celú sieť – preto sa dnes už nepoužíva.",
+    [[81,78,72,92,65,89,82,83],
+     [81,78,72,92,65,89,82,93,69,213],
+     [73,89,94]]],
+  ["d3","Topológia, pri ktorej má každé zariadenie vlastný kábel do stredového prepínača, sa nazýva " +
+    '<span class="gap">______</span>.',
+    "Hviezda (star). Dnešný štandard – porucha jedného kábla vyradí jedno zariadenie, porucha stredu však celú sieť.",
+    [[67,90,68,75,85,84,80],
+     [67,90,68,75,85,84,88,81,92,66,212],
+     [88,88,76,92]]],
+  ["d4","Topológia, pri ktorej je každé zariadenie spojené s dvoma susedmi a dáta obiehajú stále " +
+    'rovnakým smerom, sa nazýva <span class="gap">______</span>.',
+    "Kruh (ring). Prerušenie na jednom mieste zastaví obeh, preto sa kruh v praxi zdvojuje.",
+    [[64,94,88,70],
+     [64,94,88,70,64,70,208],
+     [89,69,67,73]]],
+  ["d5","Topológia, pri ktorej je každé zariadenie spojené s každým, sa nazýva " +
+    '<span class="gap">______</span>.',
+    "Mesh, čiže úplné prepojenie. Najspoľahlivejšie a zároveň najdrahšie riešenie – takto je prepojená kostra internetu.",
+    [[70,73,94,70],
+     [209,92,65,64,198,16,65,64,86,68,90,92,82,86,80,95]]],
+  ["d6","Hviezdy pospájané do úrovní – zapojenie typické pre školskú budovu – tvoria topológiu " +
+    '<span class="gap">______</span>.',
+    "Strom (tree). Je to hviezda z hviezd: učebne do prepínačov podlaží a tie do hlavného prepínača.",
+    [[88,88,95,65,66],
+     [88,88,95,65,66,95,71,211],
+     [95,94,72,75]]]
+];
+
+/* slová, ktoré sa nesmú uznať namiesto správnej odpovede – strážia zámenu
+   blízkych pojmov (switch × prepínač × hub, freeware × shareware, CLI × GUI,
+   hviezda × strom × kruh) */
+const INE_SLOVA = [[121,99,96],
+  [99,104,105],
+  [120,127,105],
+  [99,121,111],
+  [108,121,100],
+  [120,109,121,111],
+  [111,101,96,99],
+  [126,127,111],
+  [99,104,96,103],
+  [121,102,0,26,26],
+  [105,101,98,125],
+  [126,105,107,103],
+  [73,69,89],
+  [73,77,71,90],
+  [88,88,95,71,74,84,80,68,218],
+  [88,85,94,90,198,93,94,68,206],
+  [77,69,95,67,89,217,67],
+  [67,77,95,74,89,217,67],
+  [88,67,75,90,89,217,67],
+  [68,92,89,71,68,81],
+  [64,67,76,86,70,209,93],
+  [91,94,66,77,74,67,94,64],
+  [91,77,64,202,330],
+  [79,69,94,69],
+  [91,94,72,94,194,94,80,319],
+  [88,65,72,92,64,70,80,319],
+  [70,67,73,75,66],
+  [67,89,79],
+  [68,92,76,69,64,70,80,319],
+  [93,95,89,91,95,94,216],
+  [93,209,94,90,90,64,95,219],
+  [101,109,121],
+  [111,100,110,126],
+  [72,77,78,70,74],
+  [88,91,76,94],
+  [88,67,78,69,74,68],
+  [294,69,93,93,74,68],
+  [77,94,72,75,88,81,67,87],
+  [88,68,76,92,74,71,80,64,86],
+  [77,94,72,75,66,89,68,95],
+  [91,94,66,94,93,89,84,70,210,70,91,79],
+  [64,67,64,75,93,317,95,207],
+  [69,73,65,75,72,209,93,92,74],
+  [68,92,72,92,78,317,95,207],
+  [74,92,65,71,68,81,316,92,206],
+  [68,90,65,207,75,81,316],
+  [79,94,68,88,74,66],
+  [88,69,72,331],
+  [66,66,89,75,93,94,84,70],
+  [64,205,79,75,67],
+  [95,67,93,65,67,195,86,91,82],
+  [81,78,72,92,65,89,82,83],
+  [67,90,68,75,85,84,80],
+  [64,94,88,70],
+  [70,73,94,70],
+  [88,88,95,65,66],
+  [73,89,94],
+  [88,88,76,92],
+  [89,69,67,73],
+  [95,94,72,75],
+  [67,90,68,75,85,84,88,81,92,66,212],
+  [64,94,88,70,64,70,208],
+  [88,88,95,65,66,95,71,211],
+  [81,78,72,92,65,89,82,93,69,213]];
+
+/* všetky pojmy z testu – odpoveď sa nesmie uznať, ak sedí na iný z nich */
+let SLOVNIK = null;
+function slovnik(){
+  if(!SLOVNIK){
+    const z = [].concat(A_ITEMS, B_ITEMS, C_ITEMS, D_ITEMS)
+      .reduce((acc, it) => acc.concat(it[3].map(dek)), [])
+      .concat(INE_SLOVA.map(dek));
+    SLOVNIK = Array.from(new Set(z.map(norm))).filter(Boolean);
+  }
+  return SLOVNIK;
+}
+/* prvý uvedený tvar je ten, ktorý sa pri nesprávnej odpovedi zobrazí ako správny */
+function spravneSlovo(items, key){
+  const it = items.find(x => x[0] === key);
+  return dek(it[3][0]);
+}
+function sediSlovo(items, key, vpisane){
+  const v = norm(vpisane);
+  if(!v) return false;
+  const it = items.find(x => x[0] === key);
+  const tvary = it[3].map(a => norm(dek(a)));
+  let best = Infinity, uzna = false;
+  for(const t of tvary){
+    const d = lev(v, t);
+    if(d < best) best = d;
+    if(d <= tolerancia(t)) uzna = true;     // chyba sa odpúšťa podľa dĺžky daného tvaru
+  }
+  if(best === 0) return true;
+  if(!uzna) return false;
+  for(const iny of slovnik()){
+    if(tvary.indexOf(iny) !== -1) continue;
+    if(lev(v, iny) <= best) return false;   // bližšie k inému pojmu – neuzná sa
+  }
+  return true;
+}
+
+/* ================= E – výber jednej možnosti ================= */
+const E_ITEMS = [
+  ["e1","Počítač s 8 GB operačnej pamäte má otvorených veľa programov a začne sa výrazne spomaľovať, " +
+    "hoci procesor nie je plne zaťažený. Čo je najpravdepodobnejšia príčina?",
+    ["Pamäť je plná a systém odkladá údaje na disk",
+     "Vybila sa batéria CMOS na základnej doske",
+     "Grafickej karte chýba ovládač",
+     "Zaplnila sa cache procesora a treba ju vymazať"]],
+  ["e2","Dva počítače majú rovnaký procesor aj rovnakú pamäť, jeden má však systém na pevnom disku " +
+    "a druhý na SSD. V čom bude rozdiel najviditeľnejší?",
+    ["V rýchlosti štartu systému a otvárania programov",
+     "V maximálnom rozlíšení monitora",
+     "V počte jadier, ktoré systém využije",
+     "V spotrebe operačnej pamäte"]],
+  ["e3","Čo znamená údaj o počte vlákien procesora?",
+    ["Jedno jadro vie striedavo obsluhovať dve úlohy",
+     "Vlákno je iné označenie pre jadro procesora",
+     "Počet vlákien udáva, koľko gigahertzov procesor má",
+     "Vlákna pracujú iba v grafickej karte"]],
+  ["e4","Dve budovy v areáli školy sú od seba vzdialené 400 metrov. Ktoré prenosové médium je " +
+    "na ich prepojenie vhodné?",
+    ["Optický kábel",
+     "Jeden metalický kábel natiahnutý medzi budovami",
+     "Kábel USB s predlžovačkou",
+     "Spárovanie cez Bluetooth"]],
+  ["e5","Prečo sa dotykový displej zaraďuje medzi vstupno-výstupné zariadenia?",
+    ["Údaje ním do počítača vstupujú a zároveň z neho vystupujú",
+     "Dá sa pripojiť káblom aj bezdrôtovo",
+     "Má vlastný procesor aj vlastnú pamäť",
+     "Zobrazuje obraz aj prehráva zvuk"]],
+  ["e6","Na školskú prácu treba program na úpravu fotografií, ktorý sa smie používať legálne " +
+    "a bez platenia. Ktorá možnosť tomu zodpovedá?",
+    ["Program, ktorého zdrojový kód je verejný a licencia dovoľuje voľné používanie",
+     "Komerčný program s cracknutou licenciou",
+     "Skúšobná verzia, ktorej platnosť už uplynula",
+     "Komerčný program spustený cez keygen"]],
+  ["e7","V učebni je dvanásť počítačov zapojených vlastným káblom do jedného prepínača. " +
+    "Čo sa stane, keď sa poškodí kábel k jednému z nich?",
+    ["Bez siete ostane iba ten jeden počítač",
+     "Sieť stratí celá učebňa",
+     "Sieť bude pre všetkých pomalšia, ale bude fungovať",
+     "Prepínač prepne sieť na kruhové zapojenie"]],
+  ["e8","Prečo sa dnes v budovách nepoužíva zbernicová topológia?",
+    ["Prerušenie spoločného kábla vyradí celú sieť",
+     "Vyžaduje najviac kabeláže zo všetkých topológií",
+     "Nedá sa v nej použiť kábel UTP",
+     "Nefunguje s viac ako štyrmi počítačmi"]]
+];
+const E_HASH = {e1:"863c83f6", e2:"e4c450db", e3:"6e2653f5", e4:"377612b2",
+  e5:"5ae73c01", e6:"01934b1e", e7:"8caa06ca", e8:"b28a1c52"};
+
+/* ================= stav ================= */
+const state = {a:{}, b:{}, c:{}, d:{}, e:{}};
+let checked = false;
+let locked = false;
+let lockReason = "";          // "" | "cas" | "ziak"
+let started = 0;              // čas prvého otvorenia
+let elapsedAtLock = null;     // koľko trvalo riešenie
+const LIMIT_MIN = 40;
+const LIMIT_MS = LIMIT_MIN * 60 * 1000;
+const KEY = "test-inf1-opakovanie-hw-sw-siete-v2";
+
+/* ===== učiteľský reštart =====================================================
+   Vymaže uložené odpovede, uzamknutie aj odpočet času – funguje aj po odovzdaní.
+   Dva spôsoby:  1) k adrese pridať ?novy      2) stlačiť Ctrl + Alt + N
+   ========================================================================== */
+const CLEAN_URL = location.href.split(/[?#]/)[0];
+function wipeStore(){ try{ localStorage.removeItem(KEY); }catch(e){} }
+if(/(^|[?&#])novy(=|&|$)/.test(location.search + location.hash)){
+  wipeStore();
+  try{ history.replaceState(null, "", CLEAN_URL); }catch(e){}
+}
+document.addEventListener("keydown", ev => {
+  if(ev.ctrlKey && ev.altKey && (ev.key === "n" || ev.key === "N")){
+    ev.preventDefault();
+    if(confirm("Spustiť odznova?\n\nVymažú sa uložené odpovede, hodnotenie, údaje v hlavičke " +
+               "aj odpočet času – test sa spustí s plnými " + LIMIT_MIN + " minútami."))
+    {
+      wipeStore();
+      location.replace(CLEAN_URL);
+    }
+  }
+});
+console.info("Učiteľský reštart: Ctrl+Alt+N alebo adresa s ?novy");
+
+const MAX = {a:A_ITEMS.length, b:B_ITEMS.length, c:C_ITEMS.length,
+  d:D_ITEMS.length, e:E_ITEMS.length};
+const SLOVNE = [["a", A_ITEMS, () => state.a], ["b", B_ITEMS, () => state.b],
+  ["c", C_ITEMS, () => state.c], ["d", D_ITEMS, () => state.d]];
+
+/* ---------- A, B, C, D – dopisovanie slov ---------- */
+function vykresliSlova(host, pfx, items, store){
+  items.forEach(([key, veta], i) => {
+    const q = document.createElement("div");
+    q.className = "q"; q.dataset.key = pfx + "-" + key;
+    q.innerHTML =
+      '<div class="qh"><span class="qn">' + pfx.toUpperCase() + (i+1) + '</span>' +
+      '<span class="qt">' + veta + '</span></div>' +
+      '<div class="textrow"><input type="text" autocomplete="off" spellcheck="false" ' +
+      'placeholder="doplniť slovo" ' +
+      'aria-label="' + esc(veta.replace(/<[^>]+>/g,"")) + '"></div>' +
+      '<div class="corr"></div>';
+    const inp = q.querySelector("input");
+    inp.addEventListener("input", () => {
+      if(locked){ inp.value = store[key] || ""; return; }
+      store[key] = inp.value;
+      clearCheck(); refresh(); save();
+    });
+    host.appendChild(q);
+  });
+}
+vykresliSlova(el("lista"), "a", A_ITEMS, state.a);
+vykresliSlova(el("listb"), "b", B_ITEMS, state.b);
+vykresliSlova(el("listc"), "c", C_ITEMS, state.c);
+vykresliSlova(el("listd"), "d", D_ITEMS, state.d);
+
+/* ---------- E ---------- */
+const liste = el("liste");
+E_ITEMS.forEach(([key, title, opts], i) => {
+  const q = document.createElement("div");
+  q.className = "q"; q.dataset.key = "e-" + key;
+  const body = shuffle(opts).map(o =>
+    '<label class="opt"><input type="radio" name="' + key + '" value="' + esc(o) + '">' +
+    '<span>' + esc(o) + '</span></label>').join("");
+  q.innerHTML =
+    '<div class="qh"><span class="qn">E' + (i+1) + '</span>' +
+    '<span class="qt">' + esc(title) + '</span></div><div class="opts">' + body + '</div>' +
+    '<div class="corr"></div>';
+  q.querySelectorAll('input[type=radio]').forEach(r => {
+    r.addEventListener("change", () => {
+      if(locked){ r.checked = (r.value === state.e[key]); return; }
+      state.e[key] = r.value;
+      q.querySelectorAll(".opt").forEach(o => o.classList.remove("picked"));
+      r.closest(".opt").classList.add("picked");
+      clearCheck(); refresh(); save();
+    });
+  });
+  liste.appendChild(q);
+});
+
+/* ================= správna odpoveď (na opakovanie) ================= */
+/* odpovede nie sú v zdrojovom kóde v čitateľnej podobe – hľadá sa tá,
+   ktorej odtlačok sa zhoduje s uloženým */
+function spravnaE(key){
+  const it = E_ITEMS.find(x => x[0] === key);
+  for(const o of it[2]) if(fnv(key + "|" + o) === E_HASH[key]) return o;
+  return null;
+}
+
+/* ================= postup ================= */
+const TOTAL = MAX.a + MAX.b + MAX.c + MAX.d + MAX.e;
+el("total").textContent = TOTAL;
+
+function answered(){
+  let n = 0;
+  SLOVNE.forEach(([, items, store]) => {
+    items.forEach(([k]) => { if((store()[k] || "").trim()) n++; });
+  });
+  E_ITEMS.forEach(([k]) => { if(state.e[k]) n++; });
+  return n;
+}
+function refresh(){
+  const n = answered();
+  el("done").textContent = n;
+  const f = el("fill");
+  f.style.width = (n / TOTAL * 100) + "%";
+  f.classList.toggle("done", n === TOTAL);
+}
+function bodySlovo(n){ return n + (n === 1 ? " bod" : n < 5 ? " body" : " bodov"); }
+function clearCheck(){
+  if(!checked) return;
+  checked = false;
+  el("result").classList.remove("on");
+  document.querySelectorAll(".q").forEach(q => q.classList.remove("ok","bad"));
+  document.querySelectorAll(".corr").forEach(c => { c.classList.remove("on"); c.innerHTML = ""; });
+  document.querySelectorAll(".opt").forEach(o => o.classList.remove("right"));
+  document.querySelectorAll(".score").forEach(s => s.classList.remove("on"));
+  el("s-a").textContent = bodySlovo(MAX.a); el("s-b").textContent = bodySlovo(MAX.b);
+  el("s-c").textContent = bodySlovo(MAX.c); el("s-d").textContent = bodySlovo(MAX.d);
+  el("s-e").textContent = bodySlovo(MAX.e);
+}
+
+/* ================= časomiera ================= */
+let tickT = null;
+function fmtMMSS(ms){
+  if(ms < 0) ms = 0;
+  const s = Math.round(ms / 1000);
+  return String(Math.floor(s / 60)).padStart(2,"0") + ":" + String(s % 60).padStart(2,"0");
+}
+function zostava(){ return LIMIT_MS - (Date.now() - started); }
+function stopClock(){ if(tickT){ clearInterval(tickT); tickT = null; } }
+function paintClock(){
+  const c = el("clock"), v = el("clockv");
+  if(locked){
+    stopClock();
+    c.className = "clock off";
+    v.textContent = lockReason === "cas" ? "čas vypršal"
+      : "čas: " + fmtMMSS(elapsedAtLock === null ? 0 : elapsedAtLock);
+    return;
+  }
+  const z = zostava();
+  v.textContent = fmtMMSS(z);
+  c.className = "clock" + (z <= 60000 ? " crit" : z <= 300000 ? " warn" : "");
+  if(z <= 0) casVyprsal();
+}
+function startClock(){
+  stopClock();
+  paintClock();
+  if(!locked) tickT = setInterval(paintClock, 1000);
+}
+function casVyprsal(){
+  if(locked) return;
+  stopClock();
+  lockReason = "cas";
+  elapsedAtLock = LIMIT_MS;
+  lockUI();
+  save();
+  showResult();
+  toast("Čas vypršal – test bol uzamknutý a vyhodnotený.");
+}
+
+/* ================= vyhodnotenie ================= */
+function grade(p){ return p >= 90 ? 1 : p >= 75 ? 2 : p >= 50 ? 3 : p >= 30 ? 4 : 5; }
+const GRADE_NAME = {1:"výborný",2:"chválitebný",3:"dobrý",4:"dostatočný",5:"nedostatočný"};
+
+function evaluate(){
+  const res = {a:0, b:0, c:0, d:0, e:0, detail:{}, chyby:[]};
+  /* dopisované slová – uznáva sa aj drobná pravopisná chyba */
+  const slovnaCast = (pfx, items, store) => {
+    let body = 0;
+    items.forEach(([key]) => {
+      const q = document.querySelector('.q[data-key="' + pfx + '-' + key + '"]');
+      q.classList.remove("ok","bad");
+      const v = (store[key] || "").trim();
+      if(!v){ res.detail[pfx + "-" + key] = null; return; }
+      const good = sediSlovo(items, key, v);
+      q.classList.add(good ? "ok" : "bad");
+      res.detail[pfx + "-" + key] = good;
+      if(good) body++;
+    });
+    return body;
+  };
+  SLOVNE.forEach(([pfx, items, store]) => { res[pfx] = slovnaCast(pfx, items, store()); });
+  E_ITEMS.forEach(([key]) => {
+    const q = document.querySelector('.q[data-key="e-' + key + '"]');
+    q.classList.remove("ok","bad");
+    const v = state.e[key];
+    if(!v){ res.detail["e-" + key] = null; return; }
+    const good = fnv(key + "|" + v) === E_HASH[key];
+    q.classList.add(good ? "ok" : "bad");
+    res.detail["e-" + key] = good;
+    if(good) res.e++;
+  });
+
+  res.total = res.a + res.b + res.c + res.d + res.e;
+  res.max = TOTAL;
+  res.pct = Math.round(res.total / res.max * 1000) / 10;
+  res.grade = grade(res.pct);
+  return res;
+}
+
+/* ---------- doplnenie správnych odpovedí k otázkam ---------- */
+function ukazSpravne(r){
+  const put = (pfx, key, text, why) => {
+    const q = document.querySelector('.q[data-key="' + pfx + '-' + key + '"]');
+    const box = q.querySelector(".corr");
+    if(r.detail[pfx + "-" + key] === true){ box.classList.remove("on"); box.innerHTML = ""; return; }
+    box.innerHTML = '<b>Správne:</b> ' + text + (why ? '<span class="why">' + why + '</span>' : "");
+    box.classList.add("on");
+  };
+  SLOVNE.forEach(([pfx, items]) => {
+    items.forEach(([key, veta, preco]) => {
+      const s = spravneSlovo(items, key);
+      put(pfx, key, esc(s), preco);
+      if(r.detail[pfx + "-" + key] !== true)
+        r.chyby.push([pfx.toUpperCase(), veta.replace(/<[^>]+>/g,""), s]);
+    });
+  });
+  E_ITEMS.forEach(([key, title]) => {
+    const s = spravnaE(key);
+    put("e", key, esc(s), "");
+    const q = document.querySelector('.q[data-key="e-' + key + '"]');
+    q.querySelectorAll(".opt").forEach(o => {
+      o.classList.toggle("right", o.textContent.trim() === s);
+    });
+    if(r.detail["e-" + key] !== true) r.chyby.push(["E", title, s]);
+  });
+}
+
+/* ================= uzamknutie ================= */
+function lockUI(){
+  locked = true;
+  stopClock();
+  document.querySelectorAll("#lista input, #listb input, #listc input, #listd input, " +
+    "#liste input[type=radio]").forEach(x => { x.disabled = true; });
+  document.querySelectorAll(".opt").forEach(o => o.classList.add("lock"));
+  el("reset").style.display = "none";
+  el("warn").style.display = "none";
+  el("lockmsg").classList.add("on");
+  el("lockmsg").textContent = lockReason === "cas" ? "Čas vypršal – uzamknuté" : "Test je uzamknutý";
+  el("check").textContent = "Stiahnuť ako Word";
+  el("export2").textContent = "Stiahnuť ako Word";
+  paintClock();
+}
+function finish(){
+  if(locked) return true;
+  if(!confirm("Ukončiť test a vyhodnotiť?\n\nOdpovede sa uzamknú a už sa nebudú dať meniť. " +
+              "Potom sa zobrazí výsledok, správne odpovede a test sa dá stiahnuť ako dokument Wordu."))
+    return false;
+  lockReason = "ziak";
+  elapsedAtLock = Date.now() - started;
+  lockUI();
+  save();
+  showResult();
+  return true;
+}
+function showResult(scroll){
+  const r = evaluate();
+  ukazSpravne(r);
+  checked = true;
+  el("r-body").textContent = r.total + " / " + r.max;
+  el("r-pct").textContent = String(r.pct).replace(".", ",") + " %";
+  el("r-znamka").textContent = r.grade + " – " + GRADE_NAME[r.grade];
+  el("r-cas").textContent = lockReason === "cas"
+    ? "vypršal"
+    : fmtMMSS(elapsedAtLock === null ? 0 : elapsedAtLock);
+  el("r-brk").innerHTML =
+    '<div><span>A · Hardvér</span><span>' + r.a + ' / ' + MAX.a + '</span></div>' +
+    '<div><span>B · Softvér</span><span>' + r.b + ' / ' + MAX.b + '</span></div>' +
+    '<div><span>C · Siete a sieťové zariadenia</span><span>' + r.c + ' / ' + MAX.c + '</span></div>' +
+    '<div><span>D · Topológie sietí</span><span>' + r.d + ' / ' + MAX.d + '</span></div>' +
+    '<div><span>E · Situácie</span><span>' + r.e + ' / ' + MAX.e + '</span></div>';
+  el("r-rep").innerHTML = r.chyby.length
+    ? '<h4>Na zopakovanie · ' + r.chyby.length + ' ' +
+      (r.chyby.length === 1 ? "otázka" : r.chyby.length < 5 ? "otázky" : "otázok") + '</h4>' +
+      '<ul>' + r.chyby.map(([c, t, s]) =>
+        '<li><b>' + c + '</b> · ' + esc(t) + ' → <b>' + esc(String(s)) + '</b></li>').join("") + '</ul>' +
+      '<p style="font-size:.9rem;color:var(--muted);margin:.6em 0 0">Správne odpovede aj vysvetlenie ' +
+      'sú doplnené priamo pri otázkach nižšie.</p>'
+    : '<p class="allok">Všetky odpovede sú správne – nie je čo opakovať.</p>';
+  el("s-a").textContent = r.a + " / " + MAX.a + " b"; el("s-b").textContent = r.b + " / " + MAX.b + " b";
+  el("s-c").textContent = r.c + " / " + MAX.c + " b"; el("s-d").textContent = r.d + " / " + MAX.d + " b";
+  el("s-e").textContent = r.e + " / " + MAX.e + " b";
+  document.querySelectorAll(".score").forEach(s => s.classList.add("on"));
+  el("result").classList.add("on");
+  if(scroll !== false) el("result").scrollIntoView({behavior:"smooth", block:"start"});
+  return r;
+}
+el("check").addEventListener("click", () => { if(locked) doExport(); else finish(); });
+
+/* ================= ukladanie ================= */
+let storeOK = true;
+const val = id => el(id).value.trim();
+function save(){
+  if(!storeOK) return;
+  try{
+    localStorage.setItem(KEY, JSON.stringify({
+      meno:val("meno"), trieda:val("trieda"), datum:val("datum"), state:state,
+      locked:locked, started:started, reason:lockReason, elapsed:elapsedAtLock
+    }));
+  }catch(e){ storeOK = false; }
+}
+function load(){
+  let raw = null;
+  try{ raw = localStorage.getItem(KEY); }catch(e){ storeOK = false; return; }
+  if(!raw) return;
+  let d;
+  try{ d = JSON.parse(raw); }catch(e){ return; }
+  if(d.meno) el("meno").value = d.meno;
+  if(d.trieda) el("trieda").value = d.trieda;
+  if(d.datum) el("datum").value = d.datum;
+  if(d.started) started = d.started;
+  if(d.reason) lockReason = d.reason;
+  if(typeof d.elapsed === "number") elapsedAtLock = d.elapsed;
+  const s = d.state || {};
+  SLOVNE.forEach(([pfx, items, store]) => {
+    items.forEach(([key]) => {
+      const v = (s[pfx] || {})[key];
+      if(v === undefined) return;
+      store()[key] = v;
+      document.querySelector('.q[data-key="' + pfx + '-' + key + '"] input').value = v;
+    });
+  });
+  E_ITEMS.forEach(([key]) => {
+    const v = (s.e || {})[key];
+    if(!v) return;
+    state.e[key] = v;
+    const q = document.querySelector('.q[data-key="e-' + key + '"]');
+    q.querySelectorAll('input[type=radio]').forEach(r => {
+      if(r.value === v){ r.checked = true; r.closest(".opt").classList.add("picked"); }
+    });
+  });
+  if(d.locked) lockUI();
+}
+["meno","trieda","datum"].forEach(id => {
+  el(id).addEventListener("input", () => {
+    save();
+    if(id === "meno") el("f-meno").classList.remove("missing");
+  });
+});
+
+el("reset").addEventListener("click", () => {
+  if(locked) return;
+  if(!confirm("Vymazať všetky odpovede aj údaje v hlavičke?\n\nOdpočet času sa tým nevynuluje – " +
+              "na nový pokus s plným časom slúži učiteľský reštart.")) return;
+  try{ localStorage.setItem(KEY, JSON.stringify({meno:val("meno"), trieda:val("trieda"),
+    datum:val("datum"), state:{a:{},b:{},c:{},d:{},e:{}}, locked:false, started:started,
+    reason:"", elapsed:null})); }catch(e){}
+  location.reload();
+});
+
+/* ================= toast ================= */
+let toastT;
+function toast(msg){
+  const t = el("toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove("on"), 4200);
+}
+
+/* ================= export ================= */
+const slug = s => s.normalize("NFD").replace(RE_DIAK, "")
+  .replace(/[^A-Za-z0-9]+/g,"-").replace(/^-+|-+$/g,"") || "bez-mena";
+function skDate(iso){
+  if(!iso) return "";
+  const p = iso.split("-");
+  return p.length === 3 ? (+p[2]) + ". " + (+p[1]) + ". " + p[0] : iso;
+}
+const mark = ok => ok === true ? "✔" : ok === false ? "✘" : "–";
+
+function riadky(r){
+  let b = "";
+  const blok = (nadpis, pfx, items, store, spr) => {
+    b += '<p class="sec">' + nadpis + '</p>';
+    items.forEach((it, i) => {
+      const key = it[0], v = String(store[key] || "").trim();
+      const znak = pfx.toUpperCase() + (i + 1);
+      const hodnota = v ? esc(v) : "nevyplnené";
+      const ok = r.detail[pfx + "-" + key];
+      b += '<p class="row"><span class="n">' + znak + '.</span> ' +
+           esc(String(it[1]).replace(/<[^>]+>/g,"")) + '<br>' +
+           '&nbsp;&nbsp;&nbsp;→ <b>' + hodnota + '</b> ' +
+           '<span class="m">' + mark(ok) + '</span>' +
+           (ok === true ? "" :
+             '<br>&nbsp;&nbsp;&nbsp;<span class="corr2">správne: ' + esc(String(spr(it))) + '</span>') +
+           '</p>';
+    });
+  };
+  blok("A · Hardvér", "a", A_ITEMS, state.a, it => spravneSlovo(A_ITEMS, it[0]));
+  blok("B · Softvér", "b", B_ITEMS, state.b, it => spravneSlovo(B_ITEMS, it[0]));
+  blok("C · Siete a sieťové zariadenia", "c", C_ITEMS, state.c, it => spravneSlovo(C_ITEMS, it[0]));
+  blok("D · Topológie sietí", "d", D_ITEMS, state.d, it => spravneSlovo(D_ITEMS, it[0]));
+  blok("E · Situácie", "e", E_ITEMS, state.e, it => spravnaE(it[0]));
+  return b;
+}
+
+function buildDoc(r){
+  const casTxt = lockReason === "cas"
+    ? "čas vypršal (" + LIMIT_MIN + " min)"
+    : fmtMMSS(elapsedAtLock === null ? 0 : elapsedAtLock) + " z " + LIMIT_MIN + " min";
+  return '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+    'xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
+    '<head><meta charset="utf-8"><title>Test – Opakovanie hardvér, softvér a siete</title><style>' +
+    '@page{size:A4;margin:2cm}' +
+    'body{font-family:"Calibri",sans-serif;font-size:10.5pt;color:#000}' +
+    'h1{font-family:"Arial",sans-serif;font-size:16pt;margin:0 0 3pt}' +
+    '.sub{font-size:9.5pt;color:#555;margin:0 0 12pt}' +
+    '.meta{font-size:10.5pt;margin:0 0 3pt}' +
+    '.box{border:1pt solid #000;padding:7pt;margin:10pt 0 14pt;font-size:11pt}' +
+    '.sec{font-family:"Arial",sans-serif;font-size:12pt;font-weight:bold;margin:16pt 0 7pt;' +
+      'border-bottom:0.75pt solid #999;padding-bottom:2pt}' +
+    '.row{margin:0 0 4pt}' +
+    '.n{font-family:"Consolas",monospace;color:#555}' +
+    '.m{font-weight:bold}' +
+    '.corr2{font-size:9.5pt;color:#1C6B2E}' +
+    '</style></head><body>' +
+    '<h1>Opakovanie – hardvér, softvér a počítačové siete</h1>' +
+    '<p class="sub">Informatika · 1. ročník · opakovací test · limit ' + LIMIT_MIN + ' minút</p>' +
+    '<p class="meta"><b>Meno a priezvisko:</b> ' + (esc(val("meno")) || "&nbsp;") + '</p>' +
+    '<p class="meta"><b>Trieda:</b> ' + (esc(val("trieda")) || "&nbsp;") +
+      '&nbsp;&nbsp;&nbsp;<b>Dátum:</b> ' + (esc(skDate(val("datum"))) || "&nbsp;") +
+      '&nbsp;&nbsp;&nbsp;<b>Čas riešenia:</b> ' + casTxt + '</p>' +
+    '<div class="box"><b>Vyhodnotenie:</b> ' + r.total + ' z ' + r.max +
+      ' bodov &nbsp;·&nbsp; ' + String(r.pct).replace(".", ",") + ' % &nbsp;·&nbsp; známka ' +
+      r.grade + ' – ' + GRADE_NAME[r.grade] + '<br>' +
+      '<span style="font-size:9.5pt">A: ' + r.a + '/' + MAX.a + ' &nbsp; B: ' + r.b + '/' + MAX.b +
+      ' &nbsp; C: ' + r.c + '/' + MAX.c + ' &nbsp; D: ' + r.d + '/' + MAX.d +
+      ' &nbsp; E: ' + r.e + '/' + MAX.e +
+      ' &nbsp;·&nbsp; na zopakovanie: ' + r.chyby.length + '</span></div>' +
+    riadky(r) + '</body></html>';
+}
+
+function buildPlain(r){
+  const L = [];
+  L.push("TEST – OPAKOVANIE: HARDVÉR, SOFTVÉR A POČÍTAČOVÉ SIETE");
+  L.push("Informatika · 1. ročník · limit " + LIMIT_MIN + " minút");
+  L.push("Meno a priezvisko: " + (val("meno") || "—"));
+  L.push("Trieda: " + (val("trieda") || "—") + "    Dátum: " + (skDate(val("datum")) || "—"));
+  L.push("Čas riešenia: " + (lockReason === "cas" ? "čas vypršal"
+    : fmtMMSS(elapsedAtLock === null ? 0 : elapsedAtLock)));
+  L.push("Vyhodnotenie: " + r.total + " / " + r.max + " b · " + r.pct + " % · známka " + r.grade);
+  const blok = (nadpis, pfx, items, store, spr) => {
+    L.push("", "== " + nadpis + " ==");
+    items.forEach((it, i) => {
+      const key = it[0], v = String(store[key] || "").trim();
+      const ok = r.detail[pfx + "-" + key];
+      L.push(pfx.toUpperCase() + (i+1) + ". " + String(it[1]).replace(/<[^>]+>/g,"") + "\n   -> " +
+        (v || "nevyplnené") + "  " + mark(ok) +
+        (ok === true ? "" : "\n   spravne: " + spr(it)));
+    });
+  };
+  blok("A · HARDVÉR", "a", A_ITEMS, state.a, it => spravneSlovo(A_ITEMS, it[0]));
+  blok("B · SOFTVÉR", "b", B_ITEMS, state.b, it => spravneSlovo(B_ITEMS, it[0]));
+  blok("C · SIETE A SIEŤOVÉ ZARIADENIA", "c", C_ITEMS, state.c, it => spravneSlovo(C_ITEMS, it[0]));
+  blok("D · TOPOLÓGIE SIETÍ", "d", D_ITEMS, state.d, it => spravneSlovo(D_ITEMS, it[0]));
+  blok("E · SITUÁCIE", "e", E_ITEMS, state.e, it => spravnaE(it[0]));
+  return L.join("\n");
+}
+
+function doExport(){
+  if(!val("meno")){
+    el("f-meno").classList.add("missing");
+    el("meno").focus();
+    window.scrollTo({top:0, behavior:"smooth"});
+    toast("Do dokumentu treba meno – pole je hore v hlavičke.");
+    return;
+  }
+  if(!finish()) return;
+  const r = showResult(false);
+  const name = "Test-opakovanie-hw-sw-siete_" + slug(val("meno")) + ".doc";
+  try{
+    const blob = new Blob(["﻿" + buildDoc(r)], {type:"application/msword"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name; a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
+    toast("Uložené ako " + name + " – otvoriť vo Worde.");
+  }catch(e){
+    el("fbtext").value = buildPlain(r);
+    el("fb").classList.add("on");
+    el("fb").scrollIntoView({behavior:"smooth", block:"center"});
+    toast("Sťahovanie sa nespustilo. Text je pripravený na skopírovanie dole.");
+  }
+}
+el("export2").addEventListener("click", doExport);
+el("showfb").addEventListener("click", () => {
+  if(!finish()) return;
+  const r = showResult(false);
+  el("fbtext").value = buildPlain(r);
+  el("fb").classList.add("on");
+});
+
+/* ================= štart ================= */
+load();
+if(!started){ started = Date.now(); save(); }      // odpočet sa spustí prvým otvorením
+if(locked){
+  showResult(false);
+} else if(zostava() <= 0){                          // stránka otvorená po vypršaní času
+  casVyprsal();
+}
+if(!val("datum")){
+  const d = new Date();
+  el("datum").value = d.getFullYear() + "-" +
+    String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+refresh();
+startClock();
+</script>
+
+</body>
+</html>
